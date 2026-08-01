@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BRAINRANK — 당신의 두뇌, 상위 몇 %일까?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<!-- Google Analytics 4 — 아래 G-XXXXXXXXXX 두 곳을 본인 측정 ID로 교체하세요 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+  // 안전 래퍼: GA 로딩 실패해도 앱은 정상 작동
+  function track(name, params){ try{ gtag('event', name, params||{}); }catch(e){} }
+</script>
+<style>
+:root{
+  --paper:#FAFAF7; --ink:#14121F; --indigo:#5B4CFF; --indigo-dk:#4335E8;
+  --amber:#FFB020; --soft:#ECE9FF; --line:#E3E1DA; --ok:#18B26B; --no:#E5484D;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'IBM Plex Sans KR',sans-serif; background:var(--paper); color:var(--ink);
+  display:flex; justify-content:center; overflow-x:hidden;
+}
+.app{width:100%; max-width:480px; min-height:100dvh; display:flex; flex-direction:column; position:relative}
+.screen{display:none; flex:1; flex-direction:column; padding:24px 22px 40px; animation:fadeUp .45s ease both}
+.screen.on{display:flex}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+.brand{font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:13px; letter-spacing:.18em; display:flex; align-items:center; gap:8px}
+.brand .dot{width:9px;height:9px;background:var(--indigo);display:inline-block}
+h1.hero{
+  font-family:'Black Han Sans',sans-serif; font-size:clamp(38px,10vw,48px); line-height:1.14;
+  margin:26px 0 14px; letter-spacing:-0.01em;
+}
+h1.hero em{font-style:normal; color:var(--indigo)}
+.sub{font-size:15px; line-height:1.65; color:#4b4956}
+.stat-line{
+  margin:22px 0 6px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#6a6875;
+  display:flex; gap:16px; flex-wrap:wrap;
+}
+.stat-line b{color:var(--ink); font-weight:700}
+
+/* hero puzzle */
+.hero-puzzle{margin:26px auto 8px; width:min(300px,80vw); display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.hp-cell{aspect-ratio:1; background:#fff; border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center}
+.hp-cell.q{background:var(--soft); border:1.5px dashed var(--indigo); font-family:'Black Han Sans'; color:var(--indigo); font-size:30px; animation:pulseQ 1.8s ease-in-out infinite}
+@keyframes pulseQ{50%{background:#DDD7FF}}
+.hp-cell svg{width:64%; height:64%}
+
+.btn{
+  appearance:none; border:none; cursor:pointer; font-family:inherit; font-weight:700;
+  border-radius:14px; transition:transform .12s ease, background .15s ease, box-shadow .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{
+  width:100%; padding:18px; font-size:17px; color:#fff; background:var(--indigo);
+  box-shadow:0 6px 0 var(--indigo-dk); margin-top:auto;
+}
+.btn-primary:active{box-shadow:0 2px 0 var(--indigo-dk); transform:translateY(4px)}
+.btn-ghost{background:none; color:#6a6875; font-size:13px; padding:12px; width:100%; text-decoration:underline; text-underline-offset:3px}
+.fineprint{font-size:11px; color:#9a98a3; line-height:1.6; margin-top:14px; text-align:center}
+
+/* ===== TEST ===== */
+.test-top{display:flex; align-items:center; justify-content:space-between; gap:14px}
+.qcount{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700}
+.qcount span{color:#9a98a3}
+.timer{font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; color:var(--indigo); min-width:52px; text-align:right}
+.progress{height:8px; background:var(--line); border-radius:99px; margin:14px 0 6px; overflow:hidden}
+.progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--indigo),#8A7DFF); border-radius:99px; transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.domain-tag{
+  align-self:flex-start; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700;
+  letter-spacing:.14em; color:var(--indigo); background:var(--soft); padding:6px 10px; border-radius:6px; margin:18px 0 10px;
+}
+.qtext{font-size:19px; font-weight:700; line-height:1.5; margin-bottom:6px; min-height:56px}
+.qtext .stroop{font-family:'Black Han Sans'; font-size:44px; display:block; margin-top:14px}
+.qfig{margin:14px auto; width:min(280px,76vw)}
+.qfig .mgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:7px}
+.qfig .mcell{aspect-ratio:1; background:#fff; border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center}
+.qfig .mcell.q{background:var(--soft); border:1.5px dashed var(--indigo); font-family:'Black Han Sans'; color:var(--indigo); font-size:26px}
+.qfig .mcell svg{width:66%; height:66%}
+.flash-box{
+  margin:22px auto; padding:26px 20px; background:var(--ink); color:#fff; border-radius:16px;
+  font-family:'IBM Plex Mono',monospace; font-size:34px; font-weight:700; letter-spacing:.35em; text-align:center;
+  width:min(300px,80vw);
+}
+.flash-count{font-size:12px; letter-spacing:.1em; color:#8A7DFF; margin-top:12px}
+.opts{display:grid; gap:10px; margin-top:10px}
+.opts.grid2{grid-template-columns:1fr 1fr}
+.opt{
+  background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:16px 14px;
+  font-size:16px; font-weight:500; text-align:center; cursor:pointer; font-family:inherit;
+  display:flex; align-items:center; justify-content:center; min-height:56px;
+  transition:border-color .12s, background .12s, transform .1s;
+}
+.opt svg{width:52px; height:52px}
+.opt:active{transform:scale(.97)}
+.opt.picked{border-color:var(--indigo); background:var(--soft)}
+
+/* ===== ANALYZING ===== */
+.analyzing{align-items:center; justify-content:center; text-align:center}
+.brain-load{width:120px; height:120px; margin-bottom:26px; position:relative}
+.brain-load svg{width:100%; height:100%}
+.scan-msg{font-family:'IBM Plex Mono',monospace; font-size:13px; color:#6a6875; height:20px; margin-top:8px}
+.analyzing h2{font-family:'Black Han Sans'; font-size:26px; margin-top:4px}
+
+/* ===== TEASER / PAYWALL ===== */
+.teaser-card{
+  background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:30px 22px 26px;
+  text-align:center; margin-top:22px; position:relative; overflow:hidden;
+}
+.teaser-label{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.16em; color:#9a98a3}
+.blur-score{
+  font-family:'Black Han Sans'; font-size:96px; line-height:1.05; color:var(--indigo);
+  filter:blur(16px); user-select:none; margin:6px 0 2px; position:relative;
+}
+.blur-lock{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+}
+.blur-lock .lock{font-size:30px}
+.blur-lock b{font-size:15px}
+.teaser-hint{
+  margin-top:16px; padding:14px; background:var(--soft); border-radius:12px; font-size:14px; line-height:1.6; text-align:left;
+}
+.teaser-hint b{color:var(--indigo)}
+.pay-cta{margin-top:22px}
+.price-row{display:flex; align-items:baseline; justify-content:center; gap:10px; margin-bottom:4px}
+.price-old{font-size:15px; color:#9a98a3; text-decoration:line-through}
+.price-now{font-family:'Black Han Sans'; font-size:34px; color:var(--ink)}
+.price-badge{font-size:12px; font-weight:700; color:#fff; background:var(--no); padding:3px 8px; border-radius:6px}
+.includes{margin:18px 0 4px; text-align:left; font-size:14px; line-height:2}
+.includes li{list-style:none; padding-left:26px; position:relative}
+.includes li::before{content:"✓"; position:absolute; left:4px; color:var(--ok); font-weight:700}
+.social-proof{
+  margin-top:18px; font-size:13px; color:#6a6875; background:#fff; border:1.5px solid var(--line);
+  border-radius:12px; padding:14px; line-height:1.6;
+}
+.social-proof b{color:var(--ink)}
+
+/* payment modal */
+.modal-bg{position:fixed; inset:0; background:rgba(20,18,31,.55); display:none; align-items:flex-end; justify-content:center; z-index:50}
+.modal-bg.on{display:flex}
+.modal{
+  width:100%; max-width:480px; background:var(--paper); border-radius:22px 22px 0 0; padding:26px 22px 34px;
+  max-height:90dvh; overflow-y:auto;
+  animation:slideUp .3s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes slideUp{from{transform:translateY(100%)} to{transform:none}}
+.modal h3{font-size:18px; margin-bottom:4px}
+.modal .msub{font-size:13px; color:#6a6875; margin-bottom:18px}
+.paybtn{
+  width:100%; padding:16px; border-radius:12px; font-size:16px; font-weight:700; margin-bottom:10px;
+  border:1.5px solid var(--line); background:#fff; cursor:pointer; font-family:inherit;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.paybtn.kakao{background:#FEE500; border-color:#FEE500}
+.paybtn.toss{background:#0064FF; border-color:#0064FF; color:#fff}
+.spinner{width:18px;height:18px;border:3px solid rgba(0,0,0,.15); border-top-color:var(--ink); border-radius:50%; animation:spin .7s linear infinite; display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== REPORT ===== */
+.report-hero{text-align:center; padding:10px 0 4px}
+.report-hero .lab{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.16em; color:#9a98a3}
+.big-score{font-family:'Black Han Sans'; font-size:110px; line-height:1; color:var(--indigo); margin:2px 0}
+.pct-line{font-size:17px; font-weight:700}
+.pct-line b{color:var(--amber); font-family:'Black Han Sans'; font-size:24px}
+.tier-badge{
+  display:inline-block; margin-top:12px; padding:8px 18px; border-radius:99px; background:var(--ink); color:#fff;
+  font-weight:700; font-size:14px;
+}
+.rcard{background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:20px; margin-top:16px}
+.rcard h4{font-size:15px; margin-bottom:14px; display:flex; align-items:center; gap:8px}
+.rcard h4 .ico{font-size:18px}
+.bar-row{display:grid; grid-template-columns:76px 1fr 40px; align-items:center; gap:10px; margin-bottom:12px; font-size:13px}
+.bar-row:last-child{margin-bottom:0}
+.bar-track{height:10px; background:var(--line); border-radius:99px; overflow:hidden}
+.bar-fill{height:100%; width:0; border-radius:99px; background:var(--indigo); transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar-val{font-family:'IBM Plex Mono',monospace; font-weight:700; text-align:right}
+.rcard p{font-size:14px; line-height:1.7; color:#4b4956}
+.rcard p b{color:var(--ink)}
+.speed-num{font-family:'Black Han Sans'; font-size:34px; color:var(--indigo)}
+.share-card{
+  margin-top:16px; border-radius:18px; padding:24px 20px; background:var(--ink); color:#fff; text-align:center;
+}
+.share-card .sc-score{font-family:'Black Han Sans'; font-size:56px; color:var(--amber)}
+.share-card .sc-txt{font-size:14px; color:#c9c6d6; margin:4px 0 16px}
+.btn-share{background:#fff; color:var(--ink); padding:14px 26px; font-size:15px; border-radius:12px; width:100%}
+.btn-retry{margin-top:12px}
+.toast{
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--ink); color:#fff;
+  padding:12px 22px; border-radius:99px; font-size:14px; font-weight:500; opacity:0; transition:all .3s; z-index:99; white-space:nowrap;
+}
+.toast.on{opacity:1; transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════════ LANDING ═══════════ -->
+  <section class="screen on" id="s-landing">
+    <div class="brand"><span class="dot"></span>BRAINRANK</div>
+    <h1 class="hero">당신의 두뇌,<br>상위 <em>몇 %</em>일까?</h1>
+    <p class="sub">도형추리 · 수리 · 언어논리 · 작업기억 4개 영역, 15문항.<br>반응 속도까지 함께 분석합니다.</p>
+    <div class="stat-line">
+      <span>참여 <b id="counter">0</b>명</span>
+      <span>평균 <b>7분</b></span>
+      <span>테스트 <b>무료</b></span>
+    </div>
+    <div class="hero-puzzle" id="heroPuzzle"></div>
+    <button class="btn btn-primary" onclick="startTest()">무료로 시작하기 →</button>
+    <p class="fineprint">본 테스트는 오락·자기이해 목적의 인지능력 테스트이며, 정식 지능검사(웩슬러 등)를 대체하지 않습니다.</p>
+    <p class="fineprint" style="margin-top:8px;border-top:1px solid var(--line);padding-top:12px">
+      상호: 올데이코어 · 대표: 김석현 · 사업자등록번호: 805-74-00560<br>
+      주소: 서울특별시 중구 마른내로 79 세운푸르지오헤리시티 101동 1822호<br>
+      문의: helliezen@naver.com · 010-5570-0649<br>
+      통신판매업신고: [면제 또는 신고번호 기재] · 환불정책: 결제 후 리포트 열람 전 100% 환불
+    </p>
+  </section>
+
+  <!-- ═══════════ TEST ═══════════ -->
+  <section class="screen" id="s-test">
+    <div class="test-top">
+      <div class="qcount"><b id="qNow">1</b><span> / 15</span></div>
+      <div class="brand" style="font-size:11px"><span class="dot" style="width:7px;height:7px"></span>BRAINRANK</div>
+      <div class="timer" id="qTimer">0.0s</div>
+    </div>
+    <div class="progress"><i id="progBar"></i></div>
+    <div class="domain-tag" id="domainTag">도형추리</div>
+    <div class="qtext" id="qText"></div>
+    <div class="qfig" id="qFig"></div>
+    <div class="opts" id="qOpts"></div>
+  </section>
+
+  <!-- ═══════════ ANALYZING ═══════════ -->
+  <section class="screen analyzing" id="s-analyzing">
+    <div class="brain-load">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#E3E1DA" stroke-width="6"/>
+        <circle id="loadRing" cx="50" cy="50" r="42" fill="none" stroke="#5B4CFF" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+        <text x="50" y="58" text-anchor="middle" font-size="26">🧠</text>
+      </svg>
+    </div>
+    <h2>결과 분석 중...</h2>
+    <div class="scan-msg" id="scanMsg">응답 패턴 스캔 중</div>
+  </section>
+
+  <!-- ═══════════ TEASER + PAYWALL ═══════════ -->
+  <section class="screen" id="s-teaser">
+    <div class="brand"><span class="dot"></span>BRAINRANK</div>
+    <div class="teaser-card">
+      <div class="teaser-label">YOUR COGNITIVE SCORE</div>
+      <div style="position:relative">
+        <div class="blur-score" id="blurScore">128</div>
+        <div class="blur-lock"><span class="lock">🔒</span><b>결과가 준비되었습니다</b></div>
+      </div>
+      <div class="teaser-hint" id="teaserHint"></div>
+    </div>
+    <div class="pay-cta">
+      <div class="price-row">
+        <span class="price-old">₩9,900</span>
+        <span class="price-now">₩3,900</span>
+        <span class="price-badge">60% 오픈 할인</span>
+      </div>
+      <ul class="includes">
+        <li>나의 인지점수 + 상위 백분위</li>
+        <li>4개 영역별 강점·약점 분석</li>
+        <li>반응속도 분석 (동연령 대비)</li>
+        <li>SNS 공유용 결과 카드</li>
+      </ul>
+      <button class="btn btn-primary" onclick="openPay()">상세 결과 확인하기</button>
+      <div class="social-proof">💬 <b>"생각보다 정확해서 놀람ㅋㅋ"</b> — 오늘 <b id="paidCount">1,847</b>명이 결과를 확인했어요</div>
+      <button class="btn btn-ghost" onclick="skipToShare()">결과 없이 나가기</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ REPORT ═══════════ -->
+  <section class="screen" id="s-report">
+    <div class="brand"><span class="dot"></span>BRAINRANK · 상세 리포트</div>
+    <div class="report-hero">
+      <div class="lab">COGNITIVE SCORE</div>
+      <div class="big-score" id="finalScore">128</div>
+      <div class="pct-line">상위 <b id="finalPct">3.5%</b></div>
+      <div class="tier-badge" id="tierBadge">🦉 전략가형 두뇌</div>
+    </div>
+    <div class="rcard">
+      <h4><span class="ico">📊</span>영역별 분석</h4>
+      <div id="domainBars"></div>
+    </div>
+    <div class="rcard">
+      <h4><span class="ico">⚡</span>반응 속도</h4>
+      <p><span class="speed-num" id="avgSpeed">8.2초</span><br id="spdBr"><span id="speedTxt"></span></p>
+    </div>
+    <div class="rcard">
+      <h4><span class="ico">🔍</span>종합 해석</h4>
+      <p id="interpret"></p>
+    </div>
+    <div class="share-card">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:#8A7DFF">BRAINRANK RESULT</div>
+      <div class="sc-score" id="shareScore">128</div>
+      <div class="sc-txt" id="shareTxt">상위 3.5% · 전략가형 두뇌</div>
+      <button class="btn btn-share" onclick="shareResult()">결과 공유하고 친구와 비교하기</button>
+    </div>
+    <button class="btn btn-ghost btn-retry" onclick="location.reload()">다시 테스트하기</button>
+    <p class="fineprint">본 결과는 오락·자기이해 목적이며 정식 지능검사 점수가 아닙니다.</p>
+  </section>
+
+</div>
+
+<!-- payment modal (토스페이먼츠 결제위젯) -->
+<div class="modal-bg" id="payModal">
+  <div class="modal">
+    <h3>BRAINRANK 상세 리포트</h3>
+    <div class="msub">₩3,900 · 결제 즉시 리포트가 열립니다</div>
+    <div id="payment-method"></div>
+    <div id="agreement"></div>
+    <button class="btn btn-primary" id="payBtn" style="margin-top:14px" onclick="requestPay()">₩3,900 결제하기</button>
+    <button class="btn btn-ghost" onclick="closePay()">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════ SVG helpers (도형추리) ═══════════════════ */
+const NS='http://www.w3.org/2000/svg';
+function svgShape(shape, rot=0, fill='#14121F', stroke='#14121F'){
+  const inner = {
+    arrow:`<path d="M50 12 L78 55 L60 55 L60 88 L40 88 L40 55 L22 55 Z" fill="${fill}" stroke="none"/>`,
+    tri:`<path d="M50 14 L86 82 L14 82 Z" fill="${fill}" stroke="${stroke}" stroke-width="6"/>`,
+    sq:`<rect x="20" y="20" width="60" height="60" fill="${fill}" stroke="${stroke}" stroke-width="6"/>`,
+    circ:`<circle cx="50" cy="50" r="33" fill="${fill}" stroke="${stroke}" stroke-width="6"/>`,
+    半:`<path d="M17 50 A33 33 0 0 1 83 50 Z" fill="${stroke}"/><path d="M17 50 A33 33 0 0 0 83 50 Z" fill="none" stroke="${stroke}" stroke-width="6"/>`
+  }[shape];
+  return `<svg viewBox="0 0 100 100"><g transform="rotate(${rot} 50 50)">${inner}</g></svg>`;
+}
+function svgDots(n){
+  const pos=[[30,30],[70,30],[30,70],[70,70],[50,50],[50,20],[50,80],[20,50],[80,50]];
+  let c=''; for(let i=0;i<n;i++) c+=`<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="9" fill="#14121F"/>`;
+  return `<svg viewBox="0 0 100 100">${c}</svg>`;
+}
+
+/* ═══════════════════ 문항 데이터 ═══════════════════ */
+const Q = [
+  // ── 도형추리 (4)
+  { d:'pattern', t:'물음표에 들어갈 도형은?',
+    grid:[svgShape('arrow',0),svgShape('arrow',90),svgShape('arrow',180),
+          svgShape('arrow',90),svgShape('arrow',180),svgShape('arrow',270),
+          svgShape('arrow',180),svgShape('arrow',270),'?'],
+    opts:[svgShape('arrow',0),svgShape('arrow',90),svgShape('arrow',180),svgShape('arrow',270)],
+    svgOpts:true, a:0 },
+  { d:'pattern', t:'물음표에 들어갈 도형은?',
+    grid:[svgDots(1),svgDots(2),svgDots(3), svgDots(2),svgDots(3),svgDots(4), svgDots(3),svgDots(4),'?'],
+    opts:[svgDots(4),svgDots(5),svgDots(6),svgDots(3)], svgOpts:true, a:1 },
+  { d:'pattern', t:'물음표에 들어갈 도형은?',
+    grid:[svgShape('tri',0,'#14121F'),svgShape('tri',0,'none'),svgShape('tri',180,'#14121F'),
+          svgShape('sq',0,'#14121F'),svgShape('sq',0,'none'),svgShape('sq',45,'#14121F'),
+          svgShape('circ',0,'#14121F'),svgShape('circ',0,'none'),'?'],
+    opts:[svgShape('circ',0,'#14121F'),svgShape('半',90),svgShape('circ',0,'none'),svgShape('tri',0,'#14121F')],
+    svgOpts:true, a:0, note:'각 행: 채움→빈칸→채움(변형)' },
+  { d:'pattern', t:'물음표에 들어갈 도형은?',
+    grid:[svgShape('半',0),svgShape('半',90),svgShape('半',180),
+          svgShape('半',90),svgShape('半',180),svgShape('半',270),
+          svgShape('半',180),svgShape('半',270),'?'],
+    opts:[svgShape('半',90),svgShape('半',180),svgShape('半',0),svgShape('半',270)], svgOpts:true, a:2 },
+
+  // ── 수리추론 (4)
+  { d:'number', t:'다음 수열의 빈칸에 들어갈 숫자는?\n2, 6, 12, 20, 30, ?', opts:['40','42','44','36'], a:1 },
+  { d:'number', t:'다음 수열의 빈칸에 들어갈 숫자는?\n3, 4, 7, 11, 18, ?', opts:['25','27','29','31'], a:2 },
+  { d:'number', t:'다음 수열의 빈칸에 들어갈 숫자는?\n2, 3, 5, 9, 17, ?', opts:['31','33','35','29'], a:1 },
+  { d:'number', t:'톱니바퀴 A가 시계 방향으로 돌면, A와 맞물린 B와 맞물린 C의 방향은?', opts:['시계 방향','반시계 방향','움직이지 않음','알 수 없음'], a:0 },
+
+  // ── 언어논리 (4)
+  { d:'verbal', t:'"모든 개발자는 커피를 마신다. 어떤 커피를 마시는 사람은 야근을 한다."\n→ "어떤 개발자는 야근을 한다"는?', opts:['반드시 참','반드시 거짓','알 수 없음','조건 부족으로 무의미'], a:2 },
+  { d:'verbal', t:'의사 : 병원 = 판사 : ?', opts:['검찰','법원','경찰서','국회'], a:1 },
+  { d:'verbal', t:'나머지 셋과 성격이 다른 하나는?', opts:['사과','포도','당근','배'], a:2 },
+  { d:'verbal', t:'아버지의 여동생의 남편을 부르는 말은?', opts:['이모부','삼촌','고모부','매형'], a:2 },
+
+  // ── 작업기억 (3)
+  { d:'memory', flash:'5 8 2 9', flashSec:4, t:'방금 본 숫자를 거꾸로 나열하면?', opts:['9 2 8 5','5 8 2 9','9 8 2 5','2 9 5 8'], a:0 },
+  { d:'memory', flash:'7 1 4 6 3', flashSec:5, t:'방금 본 숫자를 거꾸로 나열하면?', opts:['3 6 4 1 7','7 1 4 6 3','3 4 6 1 7','6 3 4 7 1'], a:0 },
+  { d:'memory', stroop:true, t:'아래 글자의 <u>색깔</u>은?', stroopWord:'파랑', stroopColor:'#E5484D', opts:['파랑','빨강','노랑','검정'], a:1 },
+];
+const DOMAIN_KO = {pattern:'도형추리', number:'수리추론', verbal:'언어논리', memory:'작업기억'};
+
+/* ═══════════════════ 상태 ═══════════════════ */
+let qi=0, answers=[], times=[], qStart=0, timerIv=null;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); window.scrollTo(0,0);}
+
+/* ═══════════════════ 랜딩 ═══════════════════ */
+(function initLanding(){
+  // 참여자 카운터 (일 기준 시드 + 시간 비례 증가)
+  const dayStart = new Date(); dayStart.setHours(0,0,0,0);
+  const base = 214300 + Math.floor((Date.now()-dayStart)/86400000*12000) + Math.floor((Date.now()-dayStart)/1000/9);
+  let shown=0; const target=base;
+  const iv=setInterval(()=>{ shown += Math.ceil((target-shown)/12); if(shown>=target){shown=target;clearInterval(iv);} $('counter').textContent=shown.toLocaleString(); },40);
+  // 히어로 퍼즐
+  const cells=[svgShape('半',0),svgShape('半',90),svgShape('半',180),svgShape('半',90),svgShape('半',180),svgShape('半',270),svgShape('半',180),svgShape('半',270),null];
+  $('heroPuzzle').innerHTML = cells.map(c=>c?`<div class="hp-cell">${c}</div>`:`<div class="hp-cell q">?</div>`).join('');
+})();
+
+/* ═══════════════════ 테스트 진행 ═══════════════════ */
+function startTest(){ qi=0; answers=[]; times=[]; track('test_start'); show('s-test'); renderQ(); }
+
+function renderQ(){
+  const q=Q[qi];
+  $('qNow').textContent=qi+1;
+  $('progBar').style.width=(qi/Q.length*100)+'%';
+  $('domainTag').textContent=DOMAIN_KO[q.d];
+  $('qFig').innerHTML=''; $('qOpts').innerHTML='';
+
+  if(q.flash){ // 작업기억: 잠깐 보여주고 가리기
+    $('qText').innerHTML='숫자를 기억하세요!';
+    $('qFig').innerHTML=`<div class="flash-box">${q.flash}<div class="flash-count" id="flashCnt">${q.flashSec}초 후 사라집니다</div></div>`;
+    let left=q.flashSec;
+    const fiv=setInterval(()=>{ left--; const el=$('flashCnt'); if(el) el.textContent=left+'초 후 사라집니다';
+      if(left<=0){ clearInterval(fiv); $('qText').innerHTML=q.t; $('qFig').innerHTML=''; renderOpts(q); startTimer(); } },1000);
+    return;
+  }
+  if(q.stroop){
+    $('qText').innerHTML=q.t+`<span class="stroop" style="color:${q.stroopColor}">${q.stroopWord}</span>`;
+  } else {
+    $('qText').innerHTML=q.t.replace(/\n/g,'<br>');
+  }
+  if(q.grid){
+    $('qFig').innerHTML='<div class="mgrid">'+q.grid.map(c=>c==='?'?'<div class="mcell q">?</div>':`<div class="mcell">${c}</div>`).join('')+'</div>';
+  }
+  renderOpts(q); startTimer();
+}
+
+function renderOpts(q){
+  const wrap=$('qOpts');
+  wrap.className='opts'+(q.svgOpts?' grid2':'');
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.innerHTML=o;
+    b.onclick=()=>pick(i,b);
+    wrap.appendChild(b);
+  });
+}
+
+function startTimer(){
+  qStart=performance.now();
+  clearInterval(timerIv);
+  timerIv=setInterval(()=>{ $('qTimer').textContent=((performance.now()-qStart)/1000).toFixed(1)+'s'; },100);
+}
+
+function pick(i,btn){
+  clearInterval(timerIv);
+  document.querySelectorAll('.opt').forEach(o=>o.style.pointerEvents='none');
+  btn.classList.add('picked');
+  answers.push(i); times.push((performance.now()-qStart)/1000);
+  setTimeout(()=>{ qi++; if(qi<Q.length){renderQ();} else {finishTest();} },320);
+}
+
+/* ═══════════════════ 채점 ═══════════════════ */
+let R={};
+function finishTest(){
+  $('progBar').style.width='100%';
+  // 채점
+  const byD={pattern:[0,0],number:[0,0],verbal:[0,0],memory:[0,0]};
+  let correct=0;
+  Q.forEach((q,i)=>{ byD[q.d][1]++; if(answers[i]===q.a){correct++; byD[q.d][0]++;} });
+  const avgT = times.reduce((a,b)=>a+b,0)/times.length;
+  // 점수: 정답 기반 + 속도 보정 (평균 12초 기준 ±)
+  let score = 74 + correct*3.6 + Math.max(-4, Math.min(6, (12-avgT)*0.5));
+  score = Math.round(Math.max(72, Math.min(146, score)));
+  // 백분위 (정규분포 근사, μ=100 σ=15)
+  const z=(score-100)/15;
+  const pct = Math.max(0.1, Math.min(99.9, (1-normCdf(z))*100));
+  const tiers=[
+    [138,'🧬 아웃라이어형 두뇌'],[128,'🦉 전략가형 두뇌'],[118,'🔭 분석가형 두뇌'],
+    [108,'⚙️ 실전형 두뇌'],[95,'🌱 균형형 두뇌'],[0,'🐢 대기만성형 두뇌']];
+  const tier = tiers.find(t=>score>=t[0])[1];
+  R={score,pct,tier,correct,avgT,byD};
+  track('test_complete', {score, correct, avg_seconds: Math.round(avgT*10)/10});
+  runAnalyzing();
+}
+function normCdf(z){ // Abramowitz-Stegun 근사
+  const t=1/(1+0.2316419*Math.abs(z));
+  const d=0.3989423*Math.exp(-z*z/2);
+  let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  return z>0?1-p:p;
+}
+
+/* ═══════════════════ 분석 연출 ═══════════════════ */
+function runAnalyzing(){
+  show('s-analyzing');
+  const msgs=['응답 패턴 스캔 중','반응 속도 분석 중','동연령 데이터 대조 중','영역별 점수 산출 중','리포트 생성 완료'];
+  let mi=0, prog=0;
+  const iv=setInterval(()=>{
+    prog+=4.2; if(prog>100)prog=100;
+    $('loadRing').style.strokeDashoffset = 264-(264*prog/100);
+    if(prog>= (mi+1)*20 && mi<msgs.length-1){mi++; $('scanMsg').textContent=msgs[mi];}
+    if(prog>=100){clearInterval(iv); setTimeout(showTeaser,500);}
+  },110);
+}
+
+/* ═══════════════════ 티저 + 페이월 ═══════════════════ */
+function showTeaser(){
+  show('s-teaser');
+  track('paywall_view', {score: R.score});
+  $('blurScore').textContent=R.score;
+  const best = Object.entries(R.byD).sort((a,b)=>(b[1][0]/b[1][1])-(a[1][0]/a[1][1]))[0];
+  $('teaserHint').innerHTML=`분석 결과, 당신은 특히 <b>${DOMAIN_KO[best[0]]}</b> 영역에서 뚜렷한 특징이 발견되었습니다. 반응 속도 패턴에서도 흥미로운 지점이 있어요.`;
+  $('paidCount').textContent=(1600+Math.floor(Math.random()*600)).toLocaleString();
+}
+/* ═══════════════════ 토스페이먼츠 결제 ═══════════════════ */
+// ⚠️ 아래는 토스페이먼츠 "공용 테스트 키"입니다. PG 심사 통과 후
+//    상점관리자에서 발급받은 라이브 클라이언트 키(live_ck_...)로 교체하세요.
+const TOSS_CLIENT_KEY = 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm';
+const PRICE = 3900;
+let widgets = null, widgetsReady = false;
+
+async function openPay(){
+  $('payModal').classList.add('on');
+  track('begin_checkout', {currency:'KRW', value: PRICE});
+  if(widgetsReady) return;
+  try{
+    const tossPayments = TossPayments(TOSS_CLIENT_KEY);
+    widgets = tossPayments.widgets({ customerKey: TossPayments.ANONYMOUS });
+    await widgets.setAmount({ currency:'KRW', value: PRICE });
+    await Promise.all([
+      widgets.renderPaymentMethods({ selector:'#payment-method' }),
+      widgets.renderAgreement({ selector:'#agreement' })
+    ]);
+    widgetsReady = true;
+  }catch(e){
+    toast('결제창 로딩 실패 — 잠시 후 다시 시도해주세요');
+    console.error(e);
+  }
+}
+function closePay(){ $('payModal').classList.remove('on'); }
+
+async function requestPay(){
+  if(!widgetsReady){ toast('결제창을 불러오는 중이에요'); return; }
+  track('add_payment_info', {currency:'KRW', value: PRICE});
+  // 결제 리다이렉트 전, 테스트 결과를 세션에 저장 (돌아왔을 때 복원)
+  sessionStorage.setItem('br_result', JSON.stringify(R));
+  const orderId = 'BR-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+  try{
+    await widgets.requestPayment({
+      orderId,
+      orderName: 'BRAINRANK 상세 리포트',
+      successUrl: location.origin + location.pathname + '?pay=success',
+      failUrl:    location.origin + location.pathname + '?pay=fail'
+    });
+  }catch(e){ /* 사용자가 결제창을 닫은 경우 등 */ }
+}
+
+/* 결제 후 리다이렉트 처리: 서버(/api/confirm)에서 승인 검증 후 언락 */
+(async function handlePaymentReturn(){
+  const p = new URLSearchParams(location.search);
+  if(p.get('pay')==='fail'){
+    history.replaceState(null,'',location.pathname);
+    toast('결제가 취소되었어요: '+(p.get('message')||''));
+    return;
+  }
+  if(p.get('pay')!=='success' || !p.get('paymentKey')) return;
+  const saved = sessionStorage.getItem('br_result');
+  if(saved) R = JSON.parse(saved);
+  show('s-analyzing'); $('scanMsg').textContent='결제 확인 중...';
+  try{
+    const res = await fetch('/api/confirm', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        paymentKey: p.get('paymentKey'),
+        orderId: p.get('orderId'),
+        amount: Number(p.get('amount'))
+      })
+    });
+    const data = await res.json();
+    history.replaceState(null,'',location.pathname);
+    if(res.ok && data.status==='DONE'){
+      track('purchase', {transaction_id: data.orderId, currency:'KRW', value: PRICE});
+      toast('결제 완료!');
+      if(R && R.score) showReport(); else show('s-landing');
+    }else{
+      toast('결제 검증 실패: '+(data.message||'고객센터로 문의해주세요'));
+      show('s-teaser'); if(R && R.score) showTeaser();
+    }
+  }catch(e){
+    toast('네트워크 오류 — 새로고침 후 다시 시도해주세요');
+  }
+})();
+
+function skipToShare(){ track('paywall_exit'); toast('언제든 다시 확인할 수 있어요'); }
+
+/* ═══════════════════ 리포트 ═══════════════════ */
+function showReport(){
+  show('s-report');
+  $('finalScore').textContent=R.score;
+  $('finalPct').textContent=R.pct<50 ? R.pct.toFixed(1)+'%' : R.pct.toFixed(0)+'%';
+  $('tierBadge').textContent=R.tier;
+  $('shareScore').textContent=R.score;
+  $('shareTxt').textContent=`상위 ${R.pct.toFixed(1)}% · ${R.tier.replace(/^\S+\s/,'')}`;
+  // 영역 바
+  const wrap=$('domainBars'); wrap.innerHTML='';
+  Object.entries(R.byD).forEach(([d,v])=>{
+    const pctD=Math.round(v[0]/v[1]*100);
+    wrap.insertAdjacentHTML('beforeend',
+      `<div class="bar-row"><span>${DOMAIN_KO[d]}</span><div class="bar-track"><div class="bar-fill" data-w="${pctD}"></div></div><span class="bar-val">${pctD}</span></div>`);
+  });
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%'),150);
+  // 속도
+  $('avgSpeed').textContent=R.avgT.toFixed(1)+'초';
+  const spd = R.avgT<8 ? '문항당 평균 응답이 매우 빠른 편입니다. 직관적 판단이 강한 유형이에요.'
+    : R.avgT<14 ? '문항당 평균 응답 속도가 안정적입니다. 속도와 정확도의 균형이 좋은 편이에요.'
+    : '신중하게 검토하는 유형입니다. 정확도를 우선하는 사고 습관이 보여요.';
+  $('speedTxt').textContent=spd;
+  // 해석
+  const ent=Object.entries(R.byD).map(([d,v])=>[d,v[0]/v[1]]).sort((a,b)=>b[1]-a[1]);
+  const strong=DOMAIN_KO[ent[0][0]], weak=DOMAIN_KO[ent[ent.length-1][0]];
+  $('interpret').innerHTML=`15문항 중 <b>${R.correct}개</b>를 맞혀 상위 <b>${R.pct.toFixed(1)}%</b> 수준의 결과를 보였습니다. 가장 강한 영역은 <b>${strong}</b>이며, 상대적으로 <b>${weak}</b> 영역에 성장 여지가 있습니다. ${R.score>=115?'전반적으로 패턴 인식과 추론 전환이 빠른 편으로, 새로운 규칙을 스스로 발견하는 과제에 강점을 보입니다.':R.score>=100?'전 영역이 고르게 발달한 균형형으로, 익숙하지 않은 유형의 문제에서도 안정적인 수행을 보입니다.':'익숙한 유형에서는 강하지만 새로운 규칙 발견 과제에서 시간이 필요한 편입니다. 도형·수열 퍼즐을 짧게 자주 접하면 개선 폭이 큽니다.'}`;
+}
+
+/* ═══════════════════ 공유 ═══════════════════ */
+function shareResult(){
+  track('share', {method: navigator.share?'native':'clipboard', content_type:'result', item_id:String(R.score)});
+  const txt=`🧠 BRAINRANK 결과: ${R.score}점 (상위 ${R.pct.toFixed(1)}%)\n${R.tier}\n\n너도 해봐 👉 ${location.href}`;
+  if(navigator.share){ navigator.share({title:'BRAINRANK 결과',text:txt}).catch(()=>{}); }
+  else{ navigator.clipboard.writeText(txt).then(()=>toast('결과가 복사되었어요! SNS에 붙여넣기')); }
+}
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2200);
+}
+</script>
+</body>
+</html>
